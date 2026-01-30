@@ -1,81 +1,90 @@
-# Async Payment Gateway System (Deliverable 2)
+# Async Payment Gateway System 
 
-A **production-ready payment gateway** designed with asynchronous processing, background job queues, secure webhook delivery, embeddable checkout SDK, and refund handling.  
-Built to demonstrate **scalable fintech system design** with reliability and fault tolerance.
+A **production-ready asynchronous payment gateway** designed to showcase scalable fintech system design.
+The system supports background payment processing, secure webhook delivery, embeddable checkout SDK, refund handling, and idempotent APIs with strong fault tolerance.
 
 ---
 
-##  Features Overview
+## ✨ Features Overview
 
-###  Asynchronous Payment Processing
-- Background execution using **Bull + Redis**
-- Separate queues for:
-  - Payment execution
-  - Webhook delivery
-  - Refund processing
-- Independent worker services for each queue
-- Payment state lifecycle:
+### 🔄 Asynchronous Payment Processing
+
+* Background execution using **Bull + Redis**
+* Dedicated queues for:
+
+  * Payment execution
+  * Webhook delivery
+  * Refund processing
+* Independent worker services for each queue
+* Payment lifecycle:
+
 ```
-
 pending → success / failed
-
 ```
 
 ---
 
-###  Webhook Delivery System
-- **HMAC-SHA256 signature** sent via `X-Webhook-Signature`
-- Automatic retry using **exponential backoff**
-- Production: 1min → 5min → 30min → 2hr
-- Test mode: 5s → 10s → 15s → 20s
-- Maximum of **5 retry attempts**
-- Supported events:
-- `payment.success`
-- `payment.failed`
-- `refund.processed`
-- Webhook URL and secret configurable via dashboard
+### 📡 Webhook Delivery System
+
+* Secure **HMAC-SHA256** signature via `X-Webhook-Signature`
+* Automatic retries with **exponential backoff**
+* Production retry schedule:
+
+  * 1 min → 5 min → 30 min → 2 hrs
+* Test mode retry schedule:
+
+  * 5s → 10s → 15s → 20s
+* Maximum **5 retry attempts**
+* Supported webhook events:
+
+  * `payment.success`
+  * `payment.failed`
+  * `refund.processed`
+* Webhook URL and secret configurable from merchant dashboard
 
 ---
 
-###  Embeddable Checkout SDK
-- Modal / iframe-based checkout
-- No external redirection
-- Secure cross-window communication using `postMessage`
-- Mobile and desktop responsive
-- Lifecycle callbacks:
-- `onSuccess`
-- `onFailure`
-- `onClose`
+### 🧩 Embeddable Checkout SDK
+
+* Modal / iframe-based checkout experience
+* No external redirection
+* Secure communication using `postMessage`
+* Fully responsive for mobile and desktop
+* Supported callbacks:
+
+  * `onSuccess`
+  * `onFailure`
+  * `onClose`
 
 ---
 
-###  Refund Handling
-- Supports **full and partial refunds**
-- Refunds processed asynchronously
-- Webhook notification on completion
-- Refund amount validation enforced
-- Refund states:
+### 💸 Refund Handling
+
+* Supports **full and partial refunds**
+* Refunds processed asynchronously
+* Webhook notification after completion
+* Refund amount validation enforced
+* Refund lifecycle:
+
 ```
-
 pending → processed
-
 ```
 
 ---
 
-###  Idempotency Support
-- Requests protected using `Idempotency-Key`
-- Duplicate requests return cached responses
-- Keys expire after **24 hours**
-- Scoped per merchant
-- Prevents duplicate charges
+### 🔑 Idempotency Support
+
+* APIs protected using `Idempotency-Key`
+* Duplicate requests return cached responses
+* Keys expire after **24 hours**
+* Scoped per merchant
+* Prevents duplicate charges and retries
 
 ---
 
-##  Architecture
+## 🏗 Architecture
 
 ```
-
 Payment Gateway System
 │
 ├── Backend (Express.js | Port 8000)
@@ -93,7 +102,7 @@ Payment Gateway System
 │       └── idempotency_keys
 │
 ├── Redis (Port 6379)
-│   └── Job queue storage
+│   └── Queue storage
 │
 ├── Frontend
 │   ├── Dashboard (React + Vite | Port 3000)
@@ -110,26 +119,27 @@ Payment Gateway System
 │
 └── Test Utilities
 └── Webhook Receiver (Port 3002)
-
-````
+```
 
 ---
 
-##  Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
-- Docker Desktop
-- Git
+
+* Docker Desktop
+* Git
 
 ---
 
 ### Setup & Run
 
-1. **Clone repository**
+1. **Clone the repository**
+
 ```bash
 git clone https://github.com/AmruthaImmidisetti/async-payment-gateway.git
 cd async-payment-gateway
-````
+```
 
 2. **Build and start services**
 
@@ -137,7 +147,7 @@ cd async-payment-gateway
 docker-compose up -d --build
 ```
 
-3. **Check running containers**
+3. **Verify running containers**
 
 ```bash
 docker-compose ps
@@ -161,7 +171,7 @@ curl http://localhost:8000/health
 
 ---
 
-##  Test Merchant Details
+## 🧪 Test Merchant Details
 
 Auto-seeded during startup:
 
@@ -173,7 +183,7 @@ Auto-seeded during startup:
 
 ---
 
-## 📡 API Usage
+## 📘 API Usage
 
 ### Base URL
 
@@ -211,7 +221,7 @@ X-Api-Secret: secret_test_xyz789
 
 **POST** `/api/v1/payments`
 
-UPI:
+**UPI**
 
 ```json
 {
@@ -221,7 +231,7 @@ UPI:
 }
 ```
 
-Card:
+**Card**
 
 ```json
 {
@@ -237,18 +247,18 @@ Card:
 }
 ```
 
-Payments are returned immediately and finalized asynchronously.
+Payments are created instantly and finalized asynchronously.
 
 ---
 
-##  Frontend Applications
+## 🖥 Frontend Applications
 
 ### Dashboard (Port 3000)
 
-* Merchant login
-* API credential visibility
-* Payment statistics
-* Transactions list
+* Merchant authentication
+* API key and secret management
+* Payment analytics
+* Transactions listing
 * Webhook configuration
 * API documentation
 
@@ -256,14 +266,14 @@ Payments are returned immediately and finalized asynchronously.
 
 * Order summary
 * Payment method selection
-* Processing indicator
+* Processing state indicator
 * Success / failure screens
 
 ---
 
-##  Database Design
+## 🗄 Database Design
 
-Tables used:
+Tables included:
 
 * merchants
 * orders
@@ -272,11 +282,11 @@ Tables used:
 * webhook_logs
 * idempotency_keys
 
-(Refer to schema files for details.)
+(Refer schema files for details.)
 
 ---
 
-##  Test Mode
+## 🧪 Test Mode Configuration
 
 ```bash
 TEST_MODE=true
@@ -284,16 +294,16 @@ TEST_PAYMENT_SUCCESS=true
 TEST_PROCESSING_DELAY=1000
 ```
 
-Provides deterministic behavior for evaluation.
+Ensures deterministic behavior during evaluation.
 
 ---
 
-##  Async Processing Flow
+## 🔁 Async Processing Flow
 
 ```
 Client submits payment
 → API stores payment (pending)
-→ Job queued
+→ Job added to queue
 → Worker processes payment
 → Status updated
 → Webhook triggered
@@ -302,7 +312,7 @@ Client submits payment
 
 ---
 
-##  Project Structure
+## 📁 Project Structure
 
 ```
 async-payment-gateway/
@@ -316,30 +326,33 @@ async-payment-gateway/
 
 ---
 
-##  Deployment Notes
+## 📝 Deployment Notes
 
-* Secure secret management
+* Secure secrets management
 * TLS for all services
 * Independent worker scaling
-* Observability for webhook delivery
-* Retry and backoff tuning for production
+* Webhook observability
+* Configurable retry and backoff strategies
 
 ---
 
-##  Deliverable 2 Coverage
+## ✅ Deliverable 2 Coverage
 
-* Async job queues
+* Asynchronous job queues
 * Redis-backed workers
-* Secure webhook delivery with retries
-* Checkout SDK
-* Refund handling
+* Secure webhooks with retries
+* Embeddable checkout SDK
+* Refund processing
 * Idempotency enforcement
-* Docker-based deployment
+* Dockerized deployment
 * Merchant dashboard
 * Test utilities
 
 ---
 
-##  Summary
+## 🔚 Summary
 
-This project demonstrates a **real-world payment gateway architecture**, emphasizing asynchronous workflows, system reliability, and production readiness for fintech platforms.
+This project demonstrates a **real-world asynchronous payment gateway architecture**, focusing on scalability, reliability, and production-grade fintech system design.
+
+
+Just tell me 😊
